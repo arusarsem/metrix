@@ -1,0 +1,19 @@
+[theme]
+base = "light"
+primaryColor = "#2343F2"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F5F8"
+textColor = "#14151B"
+borderColor = "#E6E8EE"
+baseRadius = "0.75rem"
+font = "Onest:https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap"
+headingFont = "Onest:https://fonts.googleapis.com/css2?family=Onest:wght@600;700;800&display=swap"
+
+[theme.sidebar]
+backgroundColor = "#F4F5F8"
+secondaryBackgroundColor = "#EEF1FF"
+textColor = "#14151B"
+borderColor = "#E6E8EE"
+
+[client]
+toolbarMode = "minimal"
