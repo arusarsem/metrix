@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>metrix: куда поставить товар</title>
+<meta name="claude:search" content="Презентация решения кейса metrix на хакатоне XCELERATE: проблема товара без движения, как решали (очистка данных, рекомендательная система, бустинг в две ступени с поправкой на перекос выбора, честная проверка, категории A–E, правило «не продавать», пары товаров, выбор постановок с учётом риска), план для торговых представителей и предложения.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#14151B;--blue:#2343F2;--sky:#EEF1FF;--soft:#F4F5F8;--line:#E6E8EE;--mute:#6B7080;--e:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#E9EBF1;font-family:Onest,Inter,system-ui,-apple-system,sans-serif;color:var(--ink);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;-webkit-font-smoothing:antialiased}
+.stage{position:relative;border-radius:22px;background:#fff;box-shadow:0 30px 80px rgba(13,14,20,.10);overflow:hidden;flex:none}
+.cv{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0}
+.slide{position:absolute;inset:0;padding:84px 96px 76px;display:flex;flex-direction:column;background:#fff;opacity:0;visibility:hidden;transform:translateX(24px);transition:opacity .8s cubic-bezier(.4,0,.2,1),transform 1s cubic-bezier(.22,1,.36,1),visibility .8s}
+.slide.on{opacity:1;visibility:visible;transform:none}
+.slide.sky{background:var(--sky)}
+.slide.mid{justify-content:center}
+.prog{position:absolute;left:0;top:0;height:3px;background:var(--blue);z-index:20;transition:width .6s var(--e)}
+.sec{position:absolute;left:96px;top:40px;font-size:16px;font-weight:600;color:#9A9EAB}
+.sec b{color:var(--blue);font-weight:700}
+h1{font-size:84px;line-height:1.02;letter-spacing:-.04em;font-weight:800;margin:0}
+h2{font-size:52px;line-height:1.08;letter-spacing:-.035em;font-weight:800;margin:0;max-width:1200px}
+.lead{font-size:24px;line-height:1.5;color:#4A4F5E;margin:20px 0 0;max-width:900px}
+.small{font-size:18px;line-height:1.5;color:var(--mute);margin:14px 0 0}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;margin-top:36px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.blue{color:var(--blue)}
+
+.card{background:var(--soft);border-radius:22px;padding:26px 28px}
+.sky .card{background:#fff}
+.card h3{margin:0 0 10px;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.card p{margin:0;font-size:19px;line-height:1.48;color:#4A4F5E}
+.card .n{font-size:40px;font-weight:800;letter-spacing:-.03em;color:var(--blue);display:block;margin-bottom:6px}
+.cards{display:grid;gap:18px}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+
+.hb{display:grid;grid-template-columns:230px 1fr;gap:14px 22px;align-items:center}
+.hb span{font-size:19px;font-weight:600;color:#4A4F5E}
+.hb i{display:flex;align-items:center;justify-content:flex-end;height:50px;border-radius:12px;background:#DADDE6;padding-right:16px;font-style:normal;font-size:23px;font-weight:800;color:#4A4F5E}
+.hb i.b{background:var(--blue);color:#fff}
+.hb i.l{background:#B9C3FF;color:#14151B}
+
+.vb{display:flex;gap:28px;align-items:flex-end;height:400px}
+.vb div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:10px}
+.vb b{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.vb i{display:block;width:100%;border-radius:14px 14px 6px 6px;background:var(--blue)}
+.vb i.m{background:#8C9CFF}.vb i.g{background:#D6D9E2}
+.vb span{font-size:28px;font-weight:800}
+.vb small{font-size:16px;color:var(--mute);min-height:22px;text-align:center}
+
+.split{display:flex;height:76px;border-radius:16px;overflow:hidden;margin-top:44px}
+.split div{display:flex;align-items:center;padding:0 24px;font-size:20px;font-weight:700;color:#fff;white-space:nowrap}
+.split .a{background:#D6D9E2;color:#14151B}.split .b{background:var(--blue)}
+.splitlab{display:flex;justify-content:space-between;font-size:17px;color:var(--mute);margin-top:10px}
+
+.mx{display:grid;grid-template-columns:repeat(20,1fr);gap:5px}
+.mx i{aspect-ratio:1/1;border-radius:4px;background:#E4E6EC}
+.mx i.f{background:#B9C3FF}.mx i.q{background:var(--blue)}
+.mxl{display:flex;justify-content:space-between;font-size:16px;color:var(--mute);margin-top:10px}
+.key{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+
+.flow{display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr;align-items:stretch}
+.flow .ar{display:grid;place-items:center;color:#A3A7B3;font-size:30px}
+
+table{border-collapse:collapse;width:100%;font-size:20px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:16px;padding:0 14px 12px;border-bottom:1px solid var(--line)}
+td{padding:16px 14px;border-bottom:1px solid var(--line)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+tr.sel td{background:var(--sky);font-weight:700}
+
+.pi{border-radius:18px;padding:20px 24px;background:var(--soft);display:grid;grid-template-columns:1fr auto;gap:4px 24px;align-items:center}
+.pi .t{font-size:14px;font-weight:700;color:var(--blue)}
+.pi.stop{background:#FFF1EE}.pi.stop .t{color:#C2410C}
+.pi b{font-size:21px;font-weight:700}
+.pi small{font-size:17px;color:var(--mute)}
+.pi .v{grid-row:1/4;grid-column:2;font-size:28px;font-weight:800;text-align:right;color:var(--blue)}
+.pi .v small{display:block;font-size:15px;font-weight:600}
+.pi.stop .v{color:#C2410C;font-size:20px}
+
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.tl{border-radius:12px;aspect-ratio:1.25/1;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between}
+.tl small{font-size:13px;font-weight:600;opacity:.75}
+.tl b{font-size:24px;font-weight:800;letter-spacing:-.02em}
+
+.shot{border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(13,14,20,.14);border:1px solid var(--line)}
+.shot img{display:block;width:100%}
+
+.nav{display:flex;align-items:center;gap:12px;flex:none}
+.nb{width:42px;height:42px;border-radius:12px;background:#fff;border:0;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(13,14,20,.06)}
+.nb svg{width:17px;height:17px;stroke:var(--ink);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.nb:focus-visible{outline:2px solid var(--blue)}
+.dots{display:flex;gap:6px;align-items:center}
+.dots button{width:8px;height:8px;border-radius:4px;border:0;padding:0;background:#C9CDD8;cursor:pointer;transition:width .3s,background .3s}
+.dots button.on{width:26px;background:var(--blue)}
+.cnt{font-size:14px;font-weight:600;color:var(--mute);min-width:52px;text-align:center}
+.notes{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);width:min(900px,90vw);background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 40px rgba(13,14,20,.12);border-radius:16px;padding:16px 20px;font-size:16px;line-height:1.5;display:none;z-index:9}
+.notes.show{display:block}
+
+@keyframes gx{from{transform:scaleX(0)}}
+@keyframes gy{from{transform:scaleY(0)}}
+.ill *{transform-box:fill-box}
+/* shelf */
+@keyframes buy{0%,50%{transform:none;opacity:1}62%{transform:translateY(-12px);opacity:0}64%{transform:translateY(8px);opacity:0}78%,100%{transform:none;opacity:1}}
+.on .buy{animation:buy 8s cubic-bezier(.45,0,.55,1) infinite;animation-delay:var(--t)}
+@keyframes tick{0%,100%{transform:rotate(0)}50%{transform:rotate(180deg)}}
+.on .hand{transform-origin:50% 100%;animation:tick 6s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.on .bob{animation:bob 4s cubic-bezier(.45,0,.55,1) infinite}
+/* matrix */
+@keyframes guess{0%,15%{background:#fff;box-shadow:inset 0 0 0 2px var(--blue)}35%,85%{background:var(--blue);box-shadow:none}100%{background:#fff;box-shadow:inset 0 0 0 2px var(--blue)}}
+.on .mx i.q{animation:guess 4.5s ease-in-out infinite;animation-delay:var(--t)}
+.mxw{position:relative}
+@keyframes scan{from{left:-6%}to{left:100%}}
+.mxw .scan{position:absolute;top:-6px;bottom:-6px;width:5%;border-radius:6px;background:rgba(35,67,242,.12);pointer-events:none}
+.on .mxw .scan{animation:scan 4.5s linear infinite}
+/* flow dots */
+.flow .ar{position:relative}
+.flow .ar::before{content:"";position:absolute;left:4px;right:4px;top:50%;border-top:2px dashed #C9CDD8}
+.flow .ar i{position:absolute;top:50%;left:0;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--blue)}
+@keyframes run{0%{left:0;opacity:0}25%{opacity:1}75%{opacity:1}100%{left:calc(100% - 10px);opacity:0}}
+.on .flow .ar i{animation:run 2.6s cubic-bezier(.45,0,.55,1) infinite}
+.on .flow .ar i+i{animation-delay:1.3s}
+/* timeline */
+.tline{position:relative;height:120px;margin-bottom:34px}
+.tline .track{position:absolute;left:10px;right:150px;top:52px;height:8px;border-radius:4px;background:#E4E6EC}
+.tline .fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--blue);width:100%;transform-origin:left;transform:scaleX(0)}
+@keyframes grow{0%{transform:scaleX(0)}70%,100%{transform:scaleX(1)}}
+.on .tline .fill{animation:grow 7s cubic-bezier(.45,0,.55,1) infinite}
+.tline .d0{position:absolute;left:0;top:44px;width:24px;height:24px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 6px var(--sky)}
+.tline .l0{position:absolute;left:0;top:84px;font-size:16px;color:var(--mute)}
+.tline .l1{position:absolute;right:150px;top:84px;font-size:16px;color:var(--mute);transform:translateX(50%)}
+.tline .box{position:absolute;left:-6px;top:0;font-size:15px;font-weight:700;color:var(--blue)}
+.tline .stop{position:absolute;right:0;top:34px;height:44px;padding:0 18px;border-radius:22px;background:#FFF1EE;color:#C2410C;font-size:17px;font-weight:700;display:flex;align-items:center;opacity:0}
+@keyframes stopin{0%,66%{opacity:0;transform:translateX(-10px)}76%,92%{opacity:1;transform:none}100%{opacity:0}}
+.on .tline .stop{animation:stopin 7s cubic-bezier(.22,1,.36,1) infinite}
+/* route */
+@keyframes ride{from{offset-distance:0%}to{offset-distance:100%}}
+.on .rider{animation:ride 9s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes ping{0%{transform:scale(.6);opacity:.6}100%{transform:scale(1.8);opacity:0}}
+.on .ping{transform-origin:center;animation:ping 3s cubic-bezier(.22,1,.36,1) infinite}
+@media (prefers-reduced-motion:reduce){.ill *,.mx i,.flow .ar i,.tline *,.rider,.scan{animation:none!important}.slide{transition:none}}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;position:relative;padding-top:64px}
+.pipe::before{content:"";position:absolute;left:7%;right:7%;top:21px;border-top:2px dashed #C9CDD8}
+.pipe .fillline{position:absolute;left:7%;top:20px;height:4px;border-radius:2px;background:var(--blue);width:0;transition:width 1s cubic-bezier(.45,0,.55,1)}
+.st{position:relative;background:var(--soft);border-radius:20px;padding:22px 20px 24px}
+.st .num{position:absolute;top:-64px;left:50%;margin-left:-22px;width:44px;height:44px;border-radius:50%;background:#fff;border:2px solid #C9CDD8;display:grid;place-items:center;font-weight:800;font-size:18px;color:var(--mute)}
+.st,.st .num{transition:background .6s ease,color .6s ease,border-color .6s ease,box-shadow .6s ease}
+.st.done .num{background:var(--sky);color:var(--blue);border-color:#B9C3FF}
+.st.act{background:var(--sky)}
+.st.act .num{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 0 0 6px rgba(35,67,242,.12)}
+.st h3{margin:0 0 10px;font-size:20px;font-weight:700;line-height:1.25}
+.st p{margin:0;font-size:16.5px;line-height:1.45;color:#4A4F5E}
+.st b{color:var(--ink)}
+/* compare */
+.cmp{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.cmp div{background:var(--soft);border-radius:22px;padding:28px 30px}
+.cmp p{margin:0;font-size:19px;font-weight:600;color:#4A4F5E}
+.cmp .v{display:flex;align-items:baseline;gap:14px;margin-top:16px}
+.cmp .v s{text-decoration:none;font-size:40px;font-weight:800;color:#A3A7B3;letter-spacing:-.03em}
+.cmp .v span{font-size:22px;color:#A3A7B3}
+.cmp .v b{font-size:56px;font-weight:800;color:var(--blue);letter-spacing:-.04em}
+.cmp small{display:block;margin-top:8px;font-size:16px;color:var(--mute)}
+
+.cover{flex-direction:row!important}
+.cv-l{flex:1;padding:96px 80px 72px 96px;display:flex;flex-direction:column;justify-content:center;position:relative}
+.cv-k{margin:0 0 30px;font-size:18px;font-weight:600;color:var(--blue)}
+.cv-h{font-size:96px;line-height:1;letter-spacing:-.045em;white-space:nowrap}
+.cv-team{position:absolute;left:96px;right:80px;bottom:60px;display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:4px 36px;font-size:16px;color:#4A4F5E}.cv-team span{grid-column:1/-1;font-size:14px;font-weight:600;color:#9A9EAB;margin-bottom:4px}.cv-team p{margin:0}
+.cv-r{width:430px;background:var(--blue);color:#fff;display:flex;flex-direction:column;justify-content:center;gap:44px;padding:0 64px}
+.cv-st b{display:block;font-size:76px;font-weight:800;letter-spacing:-.045em;line-height:1}
+.cv-st span{display:block;font-size:20px;color:#DCE2FF;margin-top:6px}
+.units{max-width:470px;display:grid;grid-template-columns:repeat(10,1fr);gap:8px}.units i{aspect-ratio:1/1;border-radius:7px;background:#C9D1FF}.units i.x{background:#E8765A}
+
+@keyframes newin{0%{transform:translateY(-36px);opacity:0}12%,100%{transform:none;opacity:1}}
+@keyframes fcin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes draw{0%{stroke-dashoffset:200}35%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:-200}}
+.on .newp{animation:newin 1.2s cubic-bezier(.22,1,.36,1) both}
+.on .fc{animation:fcin 1.2s cubic-bezier(.22,1,.36,1) .5s both}
+.spark{stroke-dasharray:200}
+.on .spark{animation:draw 5s cubic-bezier(.45,0,.55,1) 1s infinite both}
+.cv-h{font-size:84px!important}
+.cv-team2{margin-top:56px;display:grid;grid-template-columns:auto auto;justify-content:start;gap:6px 40px;font-size:17px;color:#4A4F5E}.cv-team2 span{grid-column:1/-1;font-size:14px;font-weight:600;color:#9A9EAB;margin-bottom:4px}.cv-team2 p{margin:0}
+</style>
+</head>
+<body>
+<div class="stage" id="stage"><div class="cv" id="cv">
+
+<!-- 0 cover -->
+<section class="slide mid" data-n="Представиться: кейс metrix, тема, команда. 15 секунд.">
+<div class="g2" style="grid-template-columns:1.05fr .95fr;gap:64px">
+<div>
+<p class="cv-k">XCELERATE 2026 · кейс metrix</p>
+<h1 class="cv-h">Прогноз продаж<br>новых постановок</h1>
+<p class="lead" style="margin-top:24px;max-width:600px">Куда поставить товар, сколько он продаст и куда его больше не возить</p>
+<div class="cv-team2"><span>Команда</span><p>Куртулуш Еркежан</p><p>Манап Жанару Мұратқызы</p><p>Сарсембаева Аружан Саматқызы</p><p>Мештбай Томерис Қайратқызы</p><p>Джангалиева Эльвира</p></div>
+</div>
+<div><svg class="ill" viewBox="0 0 500 430" role="img" aria-label="Полка магазина: на неё ставят новый товар, над ним прогноз продаж около 50 штук в месяц"><defs><filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#14151B" flood-opacity=".10"/></filter></defs><rect x="0" y="0" width="500" height="430" rx="30" fill="#F4F5F8"/><rect x="22" y="360" width="456" height="10" rx="5" fill="#D9DCE4"/><ellipse cx="69" cy="361" rx="24" ry="3" fill="#14151B" opacity=".05"/><rect x="48" y="286" width="40" height="74" rx="8" fill="#DCE2FF"/><rect x="52" y="280" width="32" height="8" rx="3" fill="#8C9CFF" opacity=".5"/><rect x="48" y="310" width="40" height="18" fill="#8C9CFF" opacity=".35"/><rect x="54" y="372" width="30" height="14" rx="3" fill="#fff"/><ellipse cx="141" cy="361" rx="24" ry="3" fill="#14151B" opacity=".05"/><rect x="116" y="298" width="50" height="62" rx="7" fill="#E4E7EF"/><rect x="116" y="298" width="50" height="14" rx="7" fill="#B5BAC8" opacity=".4"/><rect x="126" y="326" width="30" height="5" rx="2.5" fill="#fff" opacity=".8"/><rect x="126" y="372" width="30" height="14" rx="3" fill="#fff"/><ellipse cx="213" cy="361" rx="24" ry="3" fill="#14151B" opacity=".05"/><rect x="184" y="326" width="58" height="34" rx="5" fill="#D6DCF5"/><rect x="184" y="326" width="16" height="34" rx="5" fill="#8C9CFF" opacity=".45"/><rect x="206" y="338" width="28" height="5" rx="2.5" fill="#fff" opacity=".8"/><rect x="198" y="372" width="30" height="14" rx="3" fill="#fff"/><g class="newp"><path d="M262 360 L258 290 Q285 280 312 290 L308 360 Z" fill="#2343F2"/><path d="M258 290 Q285 280 312 290" fill="none" stroke="#0F2BC9" stroke-width="5" stroke-linecap="round" opacity=".5"/><circle cx="285" cy="324" r="10" fill="#fff" opacity=".75"/></g><rect x="270" y="372" width="30" height="14" rx="3" fill="#fff"/><ellipse cx="357" cy="361" rx="24" ry="3" fill="#14151B" opacity=".05"/><rect x="336" y="286" width="40" height="74" rx="8" fill="#DCE2FF"/><rect x="340" y="280" width="32" height="8" rx="3" fill="#8C9CFF" opacity=".5"/><rect x="336" y="310" width="40" height="18" fill="#8C9CFF" opacity=".35"/><rect x="342" y="372" width="30" height="14" rx="3" fill="#fff"/><ellipse cx="429" cy="361" rx="24" ry="3" fill="#14151B" opacity=".05"/><rect x="404" y="298" width="50" height="62" rx="7" fill="#E4E7EF"/><rect x="404" y="298" width="50" height="14" rx="7" fill="#B5BAC8" opacity=".4"/><rect x="414" y="326" width="30" height="5" rx="2.5" fill="#fff" opacity=".8"/><rect x="414" y="372" width="30" height="14" rx="3" fill="#fff"/><g class="fc"><rect x="176" y="70" width="230" height="150" rx="20" fill="#fff" filter="url(#sh)"/><path d="M275 220 l10 14 l10 -14 z" fill="#fff"/><text x="198" y="106" font-size="16" font-weight="600" fill="#6B7080" font-family="Onest,sans-serif">прогноз продаж</text><text x="198" y="144" font-size="32" font-weight="800" fill="#14151B" font-family="Onest,sans-serif">≈ 50 шт/мес</text><path class="spark" d="M198 198 L242 188 L286 192 L330 176 L384 166" fill="none" stroke="#2343F2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+</div>
+</section>
+
+<!-- 2 task -->
+<section class="slide" data-n="Наша задача. metrix, 3 000 точек, 30 ТП. Кейс просил три вещи. Переход: «Мы открыли данные отгрузок и сразу увидели проблему». 25 секунд.">
+<div class="sec"><b>Наша задача</b></div>
+<h2>Наша задача</h2>
+<p class="lead">metrix возит товары в 3 000 точек через 30 торговых представителей. Каждый месяц ТП решает, какой новый товар куда поставить. Кейс просил помочь с этим решением:</p>
+<div class="body" style="margin-top:20px">
+<div class="cards c3">
+<div class="card"><h3>1. Прогноз</h3><p>Сколько штук в месяц продаст товар в точке, где его ещё нет</p></div>
+<div class="card"><h3>2. Категории</h3><p>Для каждого товара разделить точки по потенциалу</p></div>
+<div class="card"><h3>3. План для ТП</h3><p>До 15 новых постановок в месяц и список «сюда не продавать»</p></div>
+</div>
+</div>
+</section>
+
+<!-- 1 hook -->
+<section class="slide" data-n="Боль. ТП выбирает, куда поставить новый товар, по опыту. Мы взяли 2 000 настоящих новых постановок: больше половины, 1 100, за 2 месяца не продали даже минимальную партию. Плюс 61,6 млн тенге уже лежат в товаре без движения. Переход: «Значит, нужен прогноз, которому можно доверять. Вот как мы его сделали». 35 секунд.">
+<div class="sec"><b>Боль</b> · что мы увидели в данных</div>
+<div class="body" style="margin-top:0">
+<div class="g2" style="grid-template-columns:1.1fr .9fr;gap:72px">
+<div>
+<h2 style="font-size:60px">Больше половины новых постановок не продают даже первую партию</h2>
+<p class="lead">Торговый представитель выбирает, куда поставить новый товар, по опыту. Из 2 000 реальных новых постановок <b style="color:#C2410C">1 100</b> за 2 месяца не продали минимальную партию.</p>
+<div class="card" style="margin-top:34px;display:flex;gap:22px;align-items:center;max-width:640px">
+<b style="flex:none;font-size:40px;font-weight:800;letter-spacing:-.03em;color:#C2410C;white-space:nowrap">61,6 млн ₸</b>
+<p>уже лежат в товаре, который завезли один раз и больше не заказали</p>
+</div>
+</div>
+<div>
+<div class="units"><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i class="x"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div style="display:flex;gap:26px;font-size:17px;color:var(--mute);margin-top:16px"><span><b class="key" style="background:#E8765A"></b>не продали партию · 55%</span><span><b class="key" style="background:#C9D1FF"></b>продали · 45%</span></div>
+<p class="cap" style="font-size:15px;color:#A3A7B3;margin-top:6px">1 квадрат = 20 постановок</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 3 pipeline -->
+<section class="slide" data-n="Главный слайд про решение. Пройти по шагам слева направо: очистили, собрали признаки, нашли перекос, обучили модель в две ступени, разбили на категории, собрали план. Дальше покажем самые важные шаги подробнее. 60 секунд.">
+<div class="sec"><b>Как решали</b></div>
+<h2>Как мы решали: от сырых отгрузок до плана</h2>
+<div class="body">
+<div class="pipe"><span class="fillline"></span><div class="st" style="--t:0.0s"><span class="num">1</span><h3>Очистили данные</h3><p>Удалили <b>2 854</b> дубля. <b>5 670</b> ошибок в количестве восстановили по сумме в тенге. Убрали сезон: напитки зимой −25%, шоколад в декабре +40%</p></div><div class="st" style="--t:1.5s"><span class="num">2</span><h3>Собрали признаки</h3><p>Норма товара в типе точки, <b>сила точки</b>, продажи 5 похожих товаров, матричная факторизация, как в рекомендациях фильмов</p></div><div class="st" style="--t:3.0s"><span class="num">3</span><h3>Нашли перекос</h3><p>Модель, обученная на парах, где товар уже стоит, завышает новые постановки <b>в 1,7 раза</b>. У сетей перекоса нет</p></div><div class="st" style="--t:4.5s"><span class="num">4</span><h3>Обучили модель</h3><p><b>Бустинг</b> на 40 000 стоящих пар, затем <b>поправка</b> на настоящих новых постановках. Проверка на точках, которых модель не видела</p></div><div class="st" style="--t:6.0s"><span class="num">5</span><h3>Разбили на категории</h3><p>Для каждого товара точки делятся на <b>A–E</b> по потенциалу, сети на своей шкале</p></div><div class="st" style="--t:7.5s"><span class="num">6</span><h3>Собрали план</h3><p>Постановки по <b>пользе в тенге с учётом риска</b>, пары товаров, правило <b>«не продавать»</b></p></div></div>
+<p class="small" style="margin-top:28px">Всё это одна команда <b style="color:var(--ink)">python run.py</b>: 40 секунд, и готовы прогноз, категории, план для каждого ТП и данные для дашборда.</p>
+</div>
+</section>
+
+<!-- 4 bias -->
+<section class="slide" data-n="Шаги 3 и 4 подробнее. Главная находка: ТП ставил товар туда, где ждал продаж, поэтому обычная модель завышает новые постановки в 1,72 раза. У сетей перекоса нет. Поэтому две ступени: бустинг на стоящих парах, потом поправка на настоящих новых постановках. 45 секунд.">
+<div class="sec"><b>Как решали</b> · шаги 3 и 4</div>
+<h2>Обычный прогноз завышает новые постановки в 1,7 раза</h2>
+<div class="body">
+<div class="g2" style="grid-template-columns:1fr 1fr;gap:56px">
+<p class="lead" style="margin-top:0">Товар уже стоит там, где торговый представитель ждал хороших продаж. Модель учится на этих удачных точках и переносит их успех на все остальные. В сетях завышения нет: ассортимент им задаёт центр.</p>
+<div class="hb" style="grid-template-columns:180px 1fr">
+<span>Одиночные точки</span><i class="b" style="width:100%">×1,72</i>
+<span>Сети</span><i style="width:48%">×0,83</i>
+<span></span><span style="font-size:16px;color:var(--mute);font-weight:500">прогноз, делённый на факт</span>
+</div>
+</div>
+<div class="flow" style="margin-top:40px">
+<div class="card"><span class="n">1</span><h3>Бустинг на 40 000 пар</h3><p>Где товар уже стоит: каждую пару прячем и угадываем по остальным</p></div>
+<div class="ar"><i></i><i></i></div>
+<div class="card"><span class="n">2</span><h3>Поправка на перекос</h3><p>Учим на настоящих новых постановках, отдельно для сетей и одиночных точек</p></div>
+<div class="ar"><i></i><i></i></div>
+<div class="card"><span class="n">3</span><h3>Прогноз и риск</h3><p>Штук в месяц и шанс продать минимальную партию за 2 месяца</p></div>
+</div>
+</div>
+</section>
+
+<!-- 9 categories -->
+<section class="slide" data-n="Категории. Для каждого товара делим точки на 5 ступеней по потенциалу: если товар стоит — факт, если нет — прогноз. Сети на своей шкале. Почему 5: шестая почти не уменьшает разброс. Проверили устойчивость: пересчитали без последнего месяца. 40 секунд.">
+<div class="sec"><b>Как решали</b> · шаг 5</div>
+<h2>Для каждого товара точки делятся на 5 категорий</h2>
+<div class="body">
+<div class="g2" style="grid-template-columns:1.1fr .9fr">
+<div>
+<div class="vb">
+<div><b class="blue">57,6</b><i class="gy" style="height:80%"></i><span>A</span><small>чаще АЗС</small></div>
+<div><b>25,4</b><i class="gy" style="--d:1;height:35%"></i><span>B</span><small></small></div>
+<div><b>14,2</b><i class="m gy" style="--d:2;height:20%"></i><span>C</span><small></small></div>
+<div><b>9,1</b><i class="g gy" style="--d:3;height:12.6%"></i><span>D</span><small></small></div>
+<div><b>4,3</b><i class="g gy" style="--d:4;height:6%"></i><span>E</span><small>не ставить</small></div>
+</div>
+<p class="small">Энергетик 0,45 л: сколько штук в месяц продаёт типичная точка каждой категории</p>
+</div>
+<div class="cards">
+<div class="card"><h3>Почему именно 5</h3><p>Разброс внутри категории: 3 → 1,70, 4 → 1,66, 5 → 1,65, 6 → 1,63. Шестая почти ничего не даёт, а читать сложнее</p></div>
+<div class="card"><h3>Сети отдельно</h3><p>У них своя шкала: медиана 134 шт в месяц против 58 у лучших одиночных точек</p></div>
+<div class="card"><h3>Устойчивость</h3><p>Пересчитали всё без последнего месяца: 76% пар остались на своей букве, из сменивших 93% сдвинулись на соседнюю</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 10 stop rule -->
+<section class="slide" data-n="Правило «сюда не продавать». Проверили на истории: брали срезы на 31.07, 29.08, 30.09 и смотрели, был ли заказ в следующие 60 дней. Наше правило ошибается в 3–8% случаев, правило из стартового ноутбука — в 13–20%. Ещё одно правило проверили и отбросили. 40 секунд.">
+<div class="sec"><b>Как решали</b> · шаг 6</div>
+<h2>Правило «не продавать» проверили на истории</h2>
+<div class="body">
+<div class="g2">
+<div>
+<div class="tline"><span class="box">завоз</span><span class="d0"></span><div class="track"><div class="fill"></div></div><span class="l0">день 0</span><span class="l1">45 дней без заказа</span><span class="stop">не довозить</span></div>
+<div class="hb" style="grid-template-columns:270px 1fr">
+<span class="blue">Наше: один завоз и 45 дней без заказа</span><i class="b gx" style="width:30%">3–8%</i>
+<span>Стартовое: 10 недель без отгрузки</span><i class="gx" style="--d:2;width:75%">13–20%</i>
+<span>Пауза дольше 3 ритмов точки</span><i class="gx" style="--d:4;width:100%;background:#FBD5CB;color:#9A3412">45–74%</i>
+</div>
+<p class="small">Как часто правило ошибается: точку записали в «не продавать», а она в следующие 60 дней снова заказала. Срезы на 31.07, 29.08 и 30.09.</p>
+</div>
+<div class="cards">
+<div class="card"><h3>Товар без движения · 7 441</h3><p>Завезли один раз, повторного заказа нет больше 45 дней. Не довозить</p></div>
+<div class="card"><h3>Не ставить · 300</h3><p>Похожие точки товар берут, но здесь шанс продать партию за 2 месяца ниже 25%</p></div>
+<div class="card"><h3>Отбросили</h3><p>«Пауза дольше 3 ритмов точки»: 45–74% таких точек потом снова заказывают</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 5 results -->
+<section class="slide" data-n="Проверка. Взяли 2 000 настоящих новых постановок, которых модель не видела. Ошибка 2,56 → 1,61. Если выбирать постановки по нашему прогнозу, провалов 44 вместо 193, а выручка выше. Честно: слабее всего корма, поэтому их ставим только туда, где уже берут корма. 40 секунд.">
+<div class="sec"><b>Как решали</b> · проверка</div>
+<h2>Проверили на 2 000 настоящих новых постановок</h2>
+<div class="body">
+<div class="cmp">
+<div><p>Ошибка прогноза, в разах</p><div class="v"><s>2,56</s><span>→</span><b>1,61</b></div><small>В пределах ±30% от факта: 17% → 36%</small></div>
+<div><p>Провалов среди выбранных постановок</p><div class="v"><s>193</s><span>→</span><b>44</b></div><small>Провал: за 2 месяца не продали даже минимальную партию</small></div>
+<div><p>Выручка выбранных постановок</p><div class="v"><s>12,3</s><span>→</span><b>15,8</b></div><small>млн ₸, на тех же данных</small></div>
+</div>
+<p class="small" style="margin-top:22px">Слева стартовое решение кейса, справа наше.</p>
+<div class="card" style="margin-top:26px;background:#FFF6F3"><p style="color:var(--ink)"><b>Где ошибаемся:</b> корма для животных, ошибка 1,93 против 1,46–1,65 у остальных групп. Спрос зависит от того, держат ли соседи животных, а этого нет в данных. Поэтому корма ставим только туда, где уже берут другие корма.</p></div>
+</div>
+</section>
+
+<!-- 13 plan -->
+<section class="slide" data-n="Что получает ТП. Пример: Айгерим, 100 точек. 15 постановок на +1,83 млн тенге в месяц, у каждой строки причина. И список «не везти». ЖИВОЕ ДЕМО на сайте, если есть интернет. 40 секунд.">
+<div class="sec"><b>Что получилось</b> · план для ТП</div>
+<h2>План Айгерим на следующий месяц</h2>
+<div class="body">
+<div class="g2" style="grid-template-columns:.7fr 1.3fr;gap:56px">
+<div>
+<p class="small" style="margin-top:0">Торговый представитель, 100 точек, район Р01</p>
+<div style="font-size:80px;font-weight:800;letter-spacing:-.05em;color:var(--blue);line-height:1;margin-top:16px">+1,83</div>
+<p class="lead" style="margin-top:6px;font-size:22px">млн ₸ в месяц от 15 постановок. И 269 позиций «не везти»</p><svg class="ill" viewBox="0 0 560 240" style="width:100%;margin-top:24px" role="img" aria-label="Маршрут торгового представителя: две точки для постановки и одна, куда не везти"><rect x="0" y="0" width="560" height="240" rx="22" fill="#F4F5F8"/><path d="M50 175 C 120 175, 140 120, 200 120 S 300 70, 360 90 S 470 160, 520 120" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/><path d="M50 175 C 120 175, 140 120, 200 120 S 300 70, 360 90 S 470 160, 520 120" fill="none" stroke="#C9CDD8" stroke-width="2.5" stroke-dasharray="6 8" stroke-linecap="round"/><g><ellipse cx="200" cy="106" rx="34" ry="5" fill="#14151B" opacity=".07"/><rect x="172" y="68" width="56" height="38" rx="6" fill="#FFE4DC"/><rect x="170" y="70" width="12" height="12" fill="#E07A5F"/><rect x="182" y="70" width="12" height="12" fill="#fff"/><rect x="194" y="70" width="12" height="12" fill="#E07A5F"/><rect x="206" y="70" width="12" height="12" fill="#fff"/><rect x="218" y="70" width="12" height="12" fill="#E07A5F"/><path d="M168 82 h64" stroke="#E07A5F" stroke-width="2"/><rect x="192" y="88" width="16" height="18" rx="3" fill="#fff"/><text x="200" y="60" text-anchor="middle" font-size="15" font-weight="700" fill="#C2410C" font-family="Onest,sans-serif">O0027 · не везти</text></g><g><ellipse cx="360" cy="76" rx="34" ry="5" fill="#14151B" opacity=".07"/><rect x="332" y="38" width="56" height="38" rx="6" fill="#DCE2FF"/><rect x="330" y="40" width="12" height="12" fill="#2343F2"/><rect x="342" y="40" width="12" height="12" fill="#fff"/><rect x="354" y="40" width="12" height="12" fill="#2343F2"/><rect x="366" y="40" width="12" height="12" fill="#fff"/><rect x="378" y="40" width="12" height="12" fill="#2343F2"/><path d="M328 52 h64" stroke="#2343F2" stroke-width="2"/><rect x="352" y="58" width="16" height="18" rx="3" fill="#fff"/><text x="360" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#2343F2" font-family="Onest,sans-serif">O2947</text></g><g><ellipse cx="500" cy="106" rx="34" ry="5" fill="#14151B" opacity=".07"/><rect x="472" y="68" width="56" height="38" rx="6" fill="#DCE2FF"/><rect x="470" y="70" width="12" height="12" fill="#2343F2"/><rect x="482" y="70" width="12" height="12" fill="#fff"/><rect x="494" y="70" width="12" height="12" fill="#2343F2"/><rect x="506" y="70" width="12" height="12" fill="#fff"/><rect x="518" y="70" width="12" height="12" fill="#2343F2"/><path d="M468 82 h64" stroke="#2343F2" stroke-width="2"/><rect x="492" y="88" width="16" height="18" rx="3" fill="#fff"/><text x="500" y="60" text-anchor="middle" font-size="15" font-weight="700" fill="#2343F2" font-family="Onest,sans-serif">O1474</text></g><g class="rider" style="offset-path:path('M50 175 C 120 175, 140 120, 200 120 S 300 70, 360 90 S 470 160, 520 120');offset-rotate:0deg"><rect x="-17" y="-12" width="26" height="18" rx="4" fill="#14151B"/><path d="M9 -6 h6 l4 6 v6 h-10 z" fill="#14151B"/><rect x="11" y="-4" width="5" height="4" rx="1" fill="#fff"/><circle cx="-9" cy="7" r="3.5" fill="#14151B" stroke="#F4F5F8" stroke-width="2"/><circle cx="11" cy="7" r="3.5" fill="#14151B" stroke="#F4F5F8" stroke-width="2"/></g><text x="50" y="208" text-anchor="middle" font-size="14" fill="#6B7080" font-family="Onest,sans-serif">ТП</text></svg>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="pi"><span class="t">Поставить</span><b>Корм для собак 1 кг в сеть O2947</b><small>Сеть уже берёт корм для кошек</small><div class="v">177 шт<small>334 тыс ₸</small></div></div>
+<div class="pi"><span class="t">Поставить</span><b>Корм для кошек 400 г в супермаркет O1474</b><small>Категория A для этого товара</small><div class="v">50 шт<small>64,5 тыс ₸</small></div></div>
+<div class="pi stop"><span class="t">Не везти</span><b>Шоколад с орехом 90 г в магазин O0027</b><small>Завезли один раз, больше 45 дней без заказа</small><div class="v">стоп</div></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 15 dashboard -->
+<section class="slide" data-n="Руководитель видит всё это в Power BI. Если есть интернет — показать живой дашборд и нажать на ТП. 20 секунд.">
+<div class="sec"><b>Что получилось</b> · все 30 ТП</div>
+<div class="g2" style="grid-template-columns:.4fr 1.6fr;gap:44px;flex:1">
+<div>
+<h2 style="font-size:40px">Итог по всем 30 ТП</h2>
+<p class="lead" style="font-size:21px">План даёт <b class="blue">+49,5 млн ₸</b> в месяц. А без движения лежит <b style="color:#C2410C">61,6 млн ₸</b>, больше, чем даст план.</p>
+<p class="small">В Power BI руководитель нажимает на ТП, и вся страница пересчитывается под него</p>
+</div>
+<div class="shot"><img src="dashboard.png" alt="Дашборд Power BI: 49,5 млн ₸ новых денег, 61,6 млн ₸ заморожено, рост +4,0%, 7 441 позиция без движения; новые деньги по группам товаров и типам точек, замороженные деньги по группам и новые деньги по каждому из 30 ТП"></div>
+</div>
+</section>
+
+<!-- 16 proposals -->
+<section class="slide" data-n="Три предложения. Первое и самое дорогое: перестать довозить 7 441 позицию. Второе: 450 постановок по плану. Третье: пересчитывать каждый месяц одной командой. Спасибо, переходим к вопросам. 30 секунд.">
+<div class="sec"><b>Что предлагаем</b></div>
+<h2>Что предлагаем metrix</h2>
+<div class="body">
+<div class="cards c3">
+<div class="card" style="padding:32px"><span class="n" style="font-size:56px">7 441</span><h3>Перестать довозить</h3><p>позицию без движения. В них сейчас 61,6 млн ₸</p></div>
+<div class="card" style="padding:32px"><span class="n" style="font-size:56px">450</span><h3>Поставить по плану</h3><p>новых постановок, это +49,5 млн ₸ в месяц</p></div>
+<div class="card" style="padding:32px"><span class="n" style="font-size:56px">40 с</span><h3>Пересчитывать каждый месяц</h3><p>Одна команда по свежей выгрузке: прогноз, категории, план для каждого ТП и дашборд</p></div>
+</div>
+<p class="lead" style="margin-top:56px;color:var(--ink);font-weight:700">Спасибо. Покажем сайт и дашборд вживую.</p>
+</div>
+</section>
+
+</div></div>
+
+<nav class="nav" aria-label="Слайды">
+<button class="nb" id="prev" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+<div class="dots" id="dots"></div>
+<span class="cnt" id="cnt"></span>
+<button class="nb" id="next" aria-label="Вперёд"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+<button class="nb" id="fs" aria-label="Во весь экран"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+<button class="nb" id="nt" aria-label="Заметки докладчика" title="Заметки (N)"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg></button>
+</nav>
+<div class="notes" id="notes"></div>
+
+<script>
+{
+const S=[...document.querySelectorAll('.slide')], stage=document.getElementById('stage'), cv=document.getElementById('cv');
+let cur=0;
+function fit(){const w=Math.min(innerWidth-40,(innerHeight-90)*16/9);stage.style.width=w+'px';stage.style.height=w*9/16+'px';cv.style.transform='scale('+(w/1600)+')'}
+addEventListener('resize',fit);fit();
+
+const dots=document.getElementById('dots');
+dots.innerHTML=S.map((_,i)=>'<button aria-label="Слайд '+(i+1)+'"></button>').join('');
+[...dots.children].forEach((b,i)=>b.onclick=e=>{e.stopPropagation();go(i)});
+
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const mxEl=document.getElementById('mx');if(mxEl)mxEl.innerHTML=Array.from({length:280},()=>{const r=rnd();return r<.35?'<i class="f"></i>':r<.42?'<i class="q" style="--t:'+(rnd()*4.5).toFixed(2)+'s"></i>':'<i></i>'}).join('');
+
+const D=[['Р01',4.24],['Р02',3.42],['Р03',3.76],['Р04',3.25],['Р05',3.84],['Р06',3.43],['Р07',5.09],['Р08',3.45],['Р09',2.93],['Р10',2.96],['Р11',3.82],['Р12',3.88],['Р13',4.00],['Р14',3.31],['Р15',2.54],['Р16',2.10],['Р17',2.06],['Р18',2.29],['Р19',2.03],['Р20',2.22]];
+const tEl=document.getElementById('tiles');if(tEl)tEl.innerHTML=D.map(d=>{const k=(d[1]-2)/3.1;const bg='rgba(194,65,12,'+(0.08+k*0.62).toFixed(2)+')';const fg=k>0.55?'#fff':'#14151B';const ol=d[0]=='Р01'?';box-shadow:inset 0 0 0 3px #2343F2':'';return '<div class="tl" style="background:'+bg+';color:'+fg+ol+'"><small>'+d[0]+'</small><b>'+d[1].toFixed(1).replace('.',',')+'</b></div>'}).join('');
+
+// pipeline stepper
+let pipeT=null;
+function pipeRun(on){clearInterval(pipeT);const P=document.querySelector('.pipe');if(!P)return;const st=[...P.querySelectorAll('.st')],fl=P.querySelector('.fillline');
+ let k=-1;const tick=()=>{k=(k+1)%(st.length+1);st.forEach((e,i)=>{e.classList.toggle('act',i==k);e.classList.toggle('done',i<k)});fl.style.width=(k<=0?0:Math.min(k,st.length-1)/(st.length-1)*86)+'%'};
+ st.forEach(e=>e.classList.remove('act','done'));fl.style.width='0';if(on){tick();pipeT=setInterval(tick,1700)}}
+const prog=document.createElement('div');prog.className='prog';stage.appendChild(prog);
+function go(i){
+ i=Math.max(0,Math.min(S.length-1,i));
+ const dir=i>=cur?1:-1, out=S[cur], s=S[i];
+ if(out!==s){out.classList.remove('on');out.style.transform='translateX('+(-dir*24)+'px)'}
+ s.classList.remove('on');s.style.transition='none';s.style.transform='translateX('+(dir*24)+'px)';void s.offsetWidth;s.style.transition='';s.style.transform='';s.classList.add('on');
+ cur=i;prog.style.width=((i+1)/S.length*100)+'%';
+ [...dots.children].forEach((b,k)=>b.classList.toggle('on',k==i));
+ document.getElementById('cnt').textContent=(i+1)+' / '+S.length;
+ document.getElementById('notes').textContent=s.dataset.n||'';
+ try{history.replaceState(null,'','#'+(i+1))}catch(e){}
+ pipeRun(!!s.querySelector('.pipe'));
+}
+const next=()=>go(cur+1), prev=()=>go(cur-1);
+document.getElementById('prev').onclick=prev;
+document.getElementById('next').onclick=next;
+document.getElementById('fs').onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{})}catch(e){}};
+document.getElementById('nt').onclick=()=>document.getElementById('notes').classList.toggle('show');
+stage.addEventListener('click',next);
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}else if(e.key=='n'||e.key=='т'){document.getElementById('notes').classList.toggle('show')}else if(e.key=='Home')go(0);else if(e.key=='End')go(S.length-1)});
+let tx=null;stage.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});stage.addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)(d<0?next:prev)();tx=null});
+const h=parseInt((location.hash||'').slice(1));go(h>0?h-1:0);
+}
+</script>
+</body>
+</html>
