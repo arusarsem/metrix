@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+venv/
+.ipynb_checkpoints/
+# промежуточные файлы, run.py создаёт их заново
+clean/
+
+# читаемая копия плана (12 МБ), run.py создаёт её заново
+reports/plan_readable.csv
